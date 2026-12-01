@@ -4,7 +4,7 @@
 
 Which types of households should get cash to get the biggest rise in living standards for every $100, without leaving the poorest behind?
 
-Final individual project, Data Analyst programme, Hyper Island, Stockholm (Nov 2026).
+Final individual project, Data Analyst programme, Hyper Island, Stockholm (Dec 2026).
 
 ## The problem
 Programmes that give cash (NGOs, UN partners and national governments building social protection systems) have a fixed budget and more poor households than they can reach. "Most good" here means the biggest rise in monthly consumption per person (PPP $) for every $100 given, while still reaching the poorest.
@@ -16,6 +16,16 @@ The data points that drive the analysis: consumption per person before and after
 - Across 8 places (2 cash trials + 6 graduation countries, 11,522 households) the poorer half gained as much as the less poor half: the combined gap is about 1 point (95% range -6.5 to +4.2). Only Uganda differed clearly, with the less poor gaining more.
 - Targeting by type in Uganda gave about twice the average impact per dollar, but reached far fewer of the poorest.
 - A model trained on Kenya could not find Uganda's top gainers. Programmes need their own local data.
+
+## How to use the app
+Open the [live app](https://cash-transfer-targeting.streamlit.app). It can take about 30 seconds to wake up. Every chart has a short "How to read this" line under it.
+- **Overview:** The main question, what "most good" means, the key results and the data checks.
+- **Who gains most, Where the money went, Budget trade-off:** Pick Kenya or Uganda at the top of the page.
+- **Lump sum or monthly?:** The payment design question from GiveDirectly (Kenya trial).
+- **Eight places compared:** Whether the poorer or the less poor half gains more across 2 cash trials and 6 graduation countries.
+- **Check my households:** Upload a CSV with `household_id`, `country` (`KEN` or `UGA`), `consumption_pc` and `hh_size` to see each household's type and expected gain.
+- **Analyse my own programme:** Upload your own before and after data (`household_id`, `treated`, `consumption_before`, `consumption_after`, `hh_size`) or use the example file. You get your own household types, gains, return per $100 and budget trade-off.
+- **How it's built, Data catalogue:** The pipeline, the tests and the dbt documentation with the lineage graph.
 
 ## Architecture
 ![Pipeline and analysis](app/static/pipeline.png)
