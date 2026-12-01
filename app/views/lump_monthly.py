@@ -24,7 +24,7 @@ for _, r in lm.iterrows():
 import pandas as pd  # noqa: E402
 long = pd.DataFrame(long)
 
-designs = alt.Scale(domain=["Lump sum", "Monthly"], range=[data.COUNTRY_COLORS["Kenya"], data.COUNTRY_COLORS["Uganda"]])
+designs = alt.Scale(domain=["Lump sum", "Monthly"], range=data.PAIR_COLORS)
 groups = ["All households", "Poorer half", "Less poor half"]
 zero = alt.Chart().mark_rule(color=data.CONTROL_GREY, strokeDash=[4, 4]).encode(x=alt.datum(0))
 for outcome, question in [("Consumption per person per month", "Which Design Raises Spending More?"),
@@ -39,7 +39,7 @@ for outcome, question in [("Consumption per person per month", "Which Design Rai
                                color=alt.Color("design:N", scale=designs, legend=alt.Legend(title=None, orient="top")))
     chart = (zero
              + base.mark_rule(strokeWidth=2).encode(
-                 x=alt.X("low:Q", axis=alt.Axis(format="%", title=f"{outcome}: gain vs households without cash")),
+                 x=alt.X("low:Q", axis=alt.Axis(format="%", title=f"{outcome}: Gain vs households without cash")),
                  x2="high:Q", tooltip=tip)
              + base.mark_circle(size=110, opacity=1).encode(x="gain:Q", tooltip=tip))
     st.altair_chart(chart.properties(height=240), width="stretch")
@@ -63,11 +63,11 @@ st.markdown(
     "The difference is not clear.\n"
     "- **A lump sum builds more assets:** +58% against +33% for monthly payments. That is about $116 more in "
     "assets per household. This difference is clear.\n"
-    "- **Poorer households did well with either design:** spending +17% (lump sum) and +25% (monthly). Neither "
+    "- **Poorer households did well with either design:** Spending +17% (lump sum) and +25% (monthly). Neither "
     "design was clearly better for them.\n"
-    "- **For less poor households the lump sum looks better:** clearly more assets (+$151) and more spending, "
+    "- **For less poor households the lump sum looks better:** Clearly more assets (+$151) and more spending, "
     "although the spending difference is not clear.\n"
-    "- **So the choice depends on the goal:** monthly payments are as good for day-to-day needs. A lump sum "
+    "- **So the choice depends on the goal:** Monthly payments are as good for day-to-day needs. A lump sum "
     "helps households invest, for example in a metal roof or livestock."
 )
 st.caption("Kenya only (2011-12), about 9 months after the transfers started. Assets in PPP $ per household, top 1% "

@@ -11,8 +11,8 @@ st.markdown(
     "from **your own data**. Upload your monitoring data and get your own household types, gains, "
     "return per 100 given and budget trade-off. Same method as the Kenya and Uganda analysis."
 )
-st.info(
-    "**What you need:** households that got support and a comparison group that did not, measured before "
+data.key_point(
+    "**What you need:** Households that got support and a comparison group that did not, measured before "
     "and after. Best if the comparison group was chosen at random (a lottery or a phased roll-out). Without "
     "that the numbers mix the effect of support with everything else that changed.",
     icon=":material/info:")
@@ -21,11 +21,11 @@ REQUIRED = ["household_id", "treated", "consumption_before", "consumption_after"
 with st.expander("File format"):
     st.markdown(
         "A CSV with one row per household:\n"
-        "- `household_id`: your own ID\n"
+        "- `household_id`: Your own ID\n"
         "- `treated`: 1 if the household got support, 0 if not (yes/no also works)\n"
-        "- `consumption_before`: monthly consumption per person before the support\n"
-        "- `consumption_after`: monthly consumption per person at follow-up\n"
-        "- `hh_size`: number of people in the household before the support"
+        "- `consumption_before`: Monthly consumption per person before the support\n"
+        "- `consumption_after`: Monthly consumption per person at follow-up\n"
+        "- `hh_size`: Number of people in the household before the support"
     )
     st.download_button("Download an example file (real Uganda trial households)",
                        data.example_programme().to_csv(index=False), "example_programme.csv", "text/csv")
@@ -89,7 +89,7 @@ base = alt.Chart(eff).encode(y=alt.Y("name:N", sort=alt.SortField("order"), titl
 tip = [alt.Tooltip("name:N", title="Type"), alt.Tooltip("effect_pct:Q", title="Gain", format="+.0%"),
        alt.Tooltip("ci_low_pct:Q", title="Range from", format="+.0%"),
        alt.Tooltip("ci_high_pct:Q", title="Range to", format="+.0%"), alt.Tooltip("n:Q", title="Households")]
-color = data.COUNTRY_COLORS["Kenya"]
+color = data.TEAL  # the user's own data, not a country
 chart = (alt.Chart().mark_rule(color=data.CONTROL_GREY, strokeDash=[4, 4]).encode(x=alt.datum(0))
          + base.mark_rule(strokeWidth=2, color=color).encode(
              x=alt.X("ci_low_pct:Q", axis=alt.Axis(format="%", title="Gain in consumption per person")),
