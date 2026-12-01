@@ -49,4 +49,4 @@ notes = {
     "UGA": "Food first. Then transport/phone and energy/water. Very little went to alcohol. Education is "
            "close to zero because the endline (early 2022) came right after Uganda's long COVID school closures.",
 }
-st.info(notes[code])
+data.key_point(notes[code])

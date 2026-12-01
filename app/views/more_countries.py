@@ -5,12 +5,12 @@ import data
 
 st.title("Is There One Rule for Who Gains Most?")
 st.markdown(
-    "We looked at **8 places**: the two cash trials (Kenya and Uganda) and six countries of the **graduation "
+    "We looked at **8 places**: The two cash trials (Kenya and Uganda) and six countries of the **graduation "
     "programme** (Banerjee et al. 2015): Ethiopia, Ghana, Honduras, India, Pakistan and Peru. In each place we split "
     "households into the poorer half and the less poor half and tested if one half gained more."
 )
-st.warning(
-    "**Graduation is a different programme:** families got an asset like livestock, a food stipend for some months "
+data.key_point(
+    "**Graduation is a different programme:** Families got an asset like livestock, a food stipend for some months "
     "and training. Not unconditional cash. So we compare the pattern of who gains, not the exact numbers.",
     icon=":material/compare_arrows:")
 
@@ -24,7 +24,7 @@ order = list(pv.sort_values(["programme", "place"]).place)
 st.subheader("Poorer Half or Less Poor Half?")
 st.caption("Gain in consumption per person vs households without support, after about 1-2 years. "
            "The test in the last column checks if the two halves really differ.")
-halves = alt.Scale(domain=["Poorer half", "Less poor half"], range=[data.COUNTRY_COLORS["Kenya"], data.COUNTRY_COLORS["Uganda"]])
+halves = alt.Scale(domain=["Poorer half", "Less poor half"], range=data.PAIR_COLORS)
 tip = [alt.Tooltip("place:N", title="Place"), alt.Tooltip("half:N", title=" "),
        alt.Tooltip("gain:Q", title="Gain", format="+.0%"), alt.Tooltip("who_gains_more:N", title="Who gains more")]
 y = alt.Y("place:N", sort=order, title=None, axis=alt.Axis(labelLimit=200))
@@ -68,7 +68,7 @@ forest["kind"] = ["Place"] * (len(forest) - 1) + ["Combined"]
 order_f = list(bp.sort_values("gap").place) + ["All 8 places"]
 tip_f = [alt.Tooltip("place:N", title="Place"), alt.Tooltip("gap:Q", title="Gap", format="+.1%"),
          alt.Tooltip("low:Q", title="Range from", format="+.1%"), alt.Tooltip("high:Q", title="Range to", format="+.1%")]
-kinds = alt.Scale(domain=["Place", "Combined"], range=[data.CONTROL_GREY, data.COUNTRY_COLORS["Kenya"]])
+kinds = alt.Scale(domain=["Place", "Combined"], range=[data.CONTROL_GREY, data.TEAL])
 yf = alt.Y("place:N", sort=order_f, title=None, axis=alt.Axis(labelLimit=200))
 fp = (zero
       + alt.Chart(forest).mark_rule(strokeWidth=2).encode(
@@ -82,7 +82,7 @@ st.altair_chart(fp.properties(height=330), width="stretch")
 data.how_to_read("Each row is the gap between the two halves in one place. Right of the dashed 0 line = the poorer "
                  "half gained more. Left = the less poor half gained more. The diamond at the bottom combines all 8 "
                  "places. Its line crosses 0. So on average there is no clear difference.")
-st.success(
+data.key_point(
     f"**On average the poorer and the less poor half gained about the same.** Across {int(allgap.households):,} "
     f"households the gap is {allgap.random * 100:+.1f} points. The 95% range ({allgap.ci_low * 100:+.1f} to "
     f"{allgap.ci_high * 100:+.1f}) rules out big differences either way. The programmes themselves worked: "
@@ -91,19 +91,19 @@ st.success(
 
 st.subheader("What It Means")
 st.markdown(
-    f"- **Only {int(pv.clear.sum())} of {len(pv)} places show a clear difference:** in Uganda the less poor half "
+    f"- **Only {int(pv.clear.sum())} of {len(pv)} places show a clear difference:** In Uganda the less poor half "
     "gained more. Everywhere else the two halves can't be told apart.\n"
-    "- **On average the two halves gain the same:** combined over all 8 places the gap is close to zero.\n"
-    "- **So giving to the poorest costs no impact on average:** the poorest gain as much as the less poor. "
+    "- **On average the two halves gain the same:** Combined over all 8 places the gap is close to zero.\n"
+    "- **So giving to the poorest costs no impact on average:** The poorest gain as much as the less poor. "
     "But a single place (like Uganda) can be different. A rule can't be copied blindly.\n"
-    "- **That's why local data matters:** a programme should test its own households. The page *Analyse my own "
+    "- **That's why local data matters:** A programme should test its own households. The page *Analyse my own "
     "programme* does exactly that."
 )
 
 st.subheader("Did the Graduation Programme Work?")
 g = data.query("select * from ML.GRADUATION_EFFECTS where \"GROUP\" = 'ALL'")
 g["ci_low_pct"], g["ci_high_pct"] = g.ci_low / g.control_mean, g.ci_high / g.control_mean
-waves = alt.Scale(domain=["about 2 years", "about 3 years"], range=[data.COUNTRY_COLORS["Kenya"], data.COUNTRY_COLORS["Uganda"]])
+waves = alt.Scale(domain=["about 2 years", "about 3 years"], range=[data.CONTROL_GREY, data.TEAL])
 tip_g = [alt.Tooltip("country_name:N", title="Country"), alt.Tooltip("wave:N", title="After"),
          alt.Tooltip("effect_pct:Q", title="Gain", format="+.0%"),
          alt.Tooltip("ci_low_pct:Q", title="Range from", format="+.0%"),
@@ -121,7 +121,7 @@ data.how_to_read("Each country has one row per survey round (about 2 and about 3
 st.markdown(
     "- **It worked clearly in Ethiopia (+16%), India (+12%) and Pakistan (+10%)** after about 2 years.\n"
     "- **Not in Honduras.** Unclear in Ghana and Peru (Peru turned positive by year 3).\n"
-    "- **Expensive per result:** each $100 of total cost gave $0 to $1.80 extra monthly consumption, against $3.85 "
+    "- **Expensive per result:** Each $100 of total cost gave $0 to $1.80 extra monthly consumption, against $3.85 "
     "(Kenya) and $7.56 (Uganda) for cash. Graduation also builds assets and skills, which this number doesn't count."
 )
 st.caption("Money in 2014 PPP dollars. Average household size per country from the paper's cost table, because "

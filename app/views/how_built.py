@@ -20,7 +20,7 @@ st.code(
     "  -> Python analysis (ANCOVA, causal forest, budget simulation) -> Snowflake ML\n"
     "  -> Streamlit app\n"
     "GitHub Actions: dbt build + tests on every branch (in CI_ schemas) and on main every Monday\n"
-    "Airflow (Astro + Cosmos): the same steps as one DAG, 39 tasks (every dbt model and test is a task)",
+    "Airflow (Astro + Cosmos): The same steps as one DAG, 39 tasks (every dbt model and test is a task)",
     language=None)
 
 c1, c2, c3, c4 = st.columns(4)
@@ -50,10 +50,10 @@ st.markdown(
     "- **Custom tests**: `in_range` (no negative spending, food share between 0 and 1) and "
     "`unique_combination` (checks the grain of every model)\n"
     "- **Data contracts** on all 5 gold tables, the layer the app reads: column names and types are fixed\n"
-    "- **Reconciliation test**: the dbt SQL is compared with the Python prototype household by household\n"
-    "- **Live check**: the PPP factors pinned for the analysis are compared with the World Bank API on every build "
+    "- **Reconciliation test**: The dbt SQL is compared with the Python prototype household by household\n"
+    "- **Live check**: The PPP factors pinned for the analysis are compared with the World Bank API on every build "
     "(warns above 2%). Pinned for reproducible results, monitored against the live source\n"
-    "- **Source freshness**: warns if no new survey wave has arrived in a year"
+    "- **Source freshness**: Warns if no new survey wave has arrived in a year"
 )
 
 st.subheader("Design Decisions")

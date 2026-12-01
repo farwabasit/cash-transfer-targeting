@@ -11,7 +11,9 @@ sys.path.insert(0, str(ROOT / "ingestion"))
 import load_raw  # noqa: E402
 
 COUNTRY_NAMES = {"KEN": "Kenya", "UGA": "Uganda"}
-COUNTRY_COLORS = {"Kenya": "#2a78d6", "Uganda": "#1baf7a"}
+COUNTRY_COLORS = {"Kenya": "#3f8a5a", "Uganda": "#d4a72c"}  # dull flag colours: Kenya green, Uganda yellow
+TEAL = "#31849B"  # same teal as my documents
+PAIR_COLORS = ["#b0544b", "#7b5e9a"]  # dull red and dull purple for two groups that are not countries
 CONTROL_GREY = "#9a9893"
 
 
@@ -35,10 +37,16 @@ def how_to_read(text):
     st.caption(f":material/lightbulb: **How to read this:** {text}")
 
 
+def key_point(text, icon=":material/lightbulb:"):
+    # one style for every note box, so colour does not suggest good or bad news
+    with st.container(border=True):
+        st.markdown(f"{icon} {text}")
+
+
 def question_box(text):
-    # the yellow "stakeholder question" box from my Apollo deck
+    # the "stakeholder question" box, teal like my documents
     st.markdown(
-        f"<div style='background:#f1d96b;color:#1e2b3c;border-radius:14px;padding:18px 22px;"
+        f"<div style='background:#31849B;color:#ffffff;border-radius:14px;padding:18px 22px;"
         f"font-size:1.25rem;line-height:1.45;margin:6px 0 18px 0'>{text}</div>",
         unsafe_allow_html=True)
 

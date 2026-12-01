@@ -52,14 +52,14 @@ st.caption("The random rule is one random draw. It moves a little each time the 
 avg = data.effects().query("country == @code and household_type == 'ALL'").monthly_gain_per_100.iloc[0]
 by_type = b.set_index("rule").loc["By household type"]
 if code == "UGA":
-    st.warning(
+    data.key_point(
         f"In Uganda, choosing by household type gives ${by_type.monthly_gain_per_100:.2f} per $100, about "
         f"{by_type.monthly_gain_per_100 / avg:.0f}x the average of ${avg:.2f}. But only "
         f"{by_type.share_poorest_half:.0%} of the chosen households come from the poorest half. More impact or "
         "reaching the poorest: that is a values choice for the programme."
     )
 else:
-    st.success("In Kenya there is no trade-off: giving to the poorest first also gives the most impact per dollar.")
+    data.key_point("In Kenya there is no trade-off: giving to the poorest first also gives the most impact per dollar.")
 
 with st.expander("Does a model from one country work in another?"):
     tr = data.transfer_check()

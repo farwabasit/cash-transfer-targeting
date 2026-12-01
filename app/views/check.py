@@ -14,10 +14,10 @@ REQUIRED = ["household_id", "country", "consumption_pc", "hh_size"]
 with st.expander("File format"):
     st.markdown(
         "A CSV with one row per household and these columns:\n"
-        "- `household_id`: your own ID\n"
+        "- `household_id`: Your own ID\n"
         "- `country`: `KEN` or `UGA` (the context the results come from)\n"
-        "- `consumption_pc`: monthly consumption per person (PPP dollars or your local currency, you choose below)\n"
-        "- `hh_size`: number of people in the household"
+        "- `consumption_pc`: Monthly consumption per person (PPP dollars or your local currency, you choose below)\n"
+        "- `hh_size`: Number of people in the household"
     )
     st.download_button("Download an example file (real trial households)",
                        data.sample_households().to_csv(index=False), "example_households.csv", "text/csv")
@@ -65,7 +65,7 @@ with c2:
     transfer = st.number_input(f"Transfer per household ({cur})", min_value=1.0, value=default_transfer, step=50.0)
 with c3:
     budget = st.number_input(f"Budget ({cur})", min_value=0.0, value=float(transfer * 10), step=1000.0,
-                             help="Default: enough for 10 households.")
+                             help="Default: Enough for 10 households.")
 priority = st.radio("Who should come first?", ["Most impact per dollar", "Poorest first"], horizontal=True)
 
 hh = hh[hh.country == code].copy()
