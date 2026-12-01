@@ -37,10 +37,9 @@ def how_to_read(text):
     st.caption(f":material/lightbulb: **How to read this:** {text}")
 
 
-def key_point(text, icon=":material/lightbulb:"):
-    # one style for every note box, so colour does not suggest good or bad news
-    with st.container(border=True):
-        st.markdown(f"{icon} {text}")
+def key_point(text, icon=":material/push_pin:"):
+    # one dull yellow style for every note box (the lightbulb is kept for "How to read this")
+    st.warning(text, icon=icon)
 
 
 def question_box(text):

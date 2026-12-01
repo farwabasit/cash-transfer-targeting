@@ -67,7 +67,9 @@ cur, rate = data.currency_inputs("own")
 default_transfer = 2848.0 if use_example else 1000.0
 transfer_in = st.number_input(f"Support per household ({cur})", min_value=1.0,
                               value=round(default_transfer * rate, 0), step=50.0,
-                              help="Average value of the support (or cost per household) for treated households.")
+                              help="Average value of the support (or cost per household) for treated households. "
+                                   + ("Filled in for the example file: the Uganda trial gave $1,000, which is $2,848 in PPP dollars. "
+                                      if use_example else "") + "Change it to your own amount.")
 for c in ["before", "after"]:
     df[c] = df[c] / rate
 transfer = transfer_in / rate
