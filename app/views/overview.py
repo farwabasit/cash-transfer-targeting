@@ -6,7 +6,7 @@ import data
 st.title("Not Just Who Is in Need, but Who Can Rise the Most")
 st.markdown("##### Evidence from Kenya and Uganda on how the same support changes some lives more than others")
 
-st.subheader("Stakeholder Question")
+st.subheader("The Main Question")
 data.question_box(
     "We have a fixed budget and more poor households than we can reach. Which types of households should get "
     "cash to get the biggest rise in living standards for every $100, without leaving the poorest behind?")
@@ -36,7 +36,7 @@ st.markdown(
     "choose between a lump sum and monthly payments."
 )
 
-st.subheader("Supporting Questions")
+st.subheader("Questions Behind It")
 st.markdown(
     "- How much does cash raise consumption and what does each $100 buy?\n"
     "- Which types of households gain the most? Is it the same everywhere?\n"
