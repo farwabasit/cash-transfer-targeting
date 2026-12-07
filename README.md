@@ -7,7 +7,7 @@ Which types of households should get cash to get the biggest rise in living stan
 Final individual project, Data Analyst programme, Hyper Island, Stockholm (Dec 2026).
 
 ## The problem
-Programmes that give cash (NGOs, UN partners and national governments building social protection systems) have a fixed budget and more poor households than they can reach. "Most good" here means the biggest rise in monthly consumption per person (PPP $) for every $100 given, while still reaching the poorest.
+Programmes that give cash (NGOs, UN partners and national governments building social protection systems) have a fixed budget and more poor households than they can reach. The question is which households should get cash to get the biggest rise in living standards for every $100, without leaving the poorest behind. "Living standards" here means monthly consumption per person (PPP $).
 
 The data points that drive the analysis: consumption per person before and after, whether a household was offered cash (by lottery), household size and the amount transferred. This project uses open data from randomised GiveDirectly trials in Kenya (2011-12) and Uganda (2019-22) to group households into four simple types. It measures how much each type gains and what each $100 buys. A graduation programme in 6 countries (Ethiopia, Ghana, Honduras, India, Pakistan, Peru) is added as a comparison.
 
@@ -19,7 +19,7 @@ The data points that drive the analysis: consumption per person before and after
 
 ## How to use the app
 Open the [live app](https://cash-transfer-targeting.streamlit.app). It can take about 30 seconds to wake up. Every chart has a short "How to read this" line under it.
-- **Overview:** The main question, what "most good" means, the key results and the data checks.
+- **Overview:** The main question, what "living standards" means, the key results and the data checks.
 - **Who gains most, Where the money went, Budget trade-off:** Pick Kenya or Uganda at the top of the page.
 - **Lump sum or monthly?:** The payment design question from GiveDirectly (Kenya trial).
 - **Eight places compared:** Whether the poorer or the less poor half gains more across 2 cash trials and 6 graduation countries.
