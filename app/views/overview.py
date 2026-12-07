@@ -11,8 +11,8 @@ data.question_box(
     "We have a fixed budget and more poor households than we can reach. Which types of households should get "
     "cash to get the biggest rise in living standards for every $100, without leaving the poorest behind?")
 st.markdown(
-    "**\"Most good\" means:** The biggest rise in **monthly consumption per person** (what a household spends and "
-    "consumes, per person, in PPP dollars) for every **$100 given**, while still reaching the poorest households."
+    "**\"Living standards\" means:** **Monthly consumption per person** (what a household spends and consumes, "
+    "per person, in PPP dollars). We measure the rise for every **$100 given**, while still reaching the poorest households."
 )
 st.markdown(
     "**The data points that drive the analysis:**\n"
