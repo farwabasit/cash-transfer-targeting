@@ -72,7 +72,7 @@ st.dataframe(pd.DataFrame([
     ["Model", "Simple types first, causal forest as a check", "Easy to explain to an NGO; small samples"],
     ["App", "Streamlit on saved results from the gold + ML schemas",
      "NGO can upload its own households. The app keeps working without a running Snowflake account"],
-    ["Budget rules", "Average of 300 random splits", "One split can be lucky. The average stays the same every time it runs"],
+    ["Budget rules", "Average of 300 random splits", "The result doesn't depend on one random split and is the same every time it runs"],
 ], columns=["Decision", "My Choice", "Why"]), hide_index=True, width="stretch")
 
 st.subheader("Scalability & Future Improvements")

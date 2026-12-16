@@ -87,9 +87,9 @@ st.markdown(
     "- **Lump sum or monthly:** Both raise spending about the same, a lump sum builds more assets (Kenya).\n"
     "- **In Uganda the less poor gained most:** +21% and +27% for the less poor types. In Kenya the poorer, larger "
     "households gained +27%, but the difference with the less poor is not clear.\n"
-    "- **Targeting by type was not clearly better in Uganda:** About $8 extra per month for every $100, close to the "
-    "$7.56 average for all households. The range is wide (-$3 to $19).\n"
-    "- **And it skips the poorest:** Only 19% of the households it picks come from the poorest half.\n"
+    "- **Choosing by household type showed no clear benefit in Uganda:** It gave about $8 extra per month for every $100, "
+    "almost the same as the average for all households ($7.56). Only 19% of the households it picked were from the "
+    "poorest half.\n"
     "- **A model from one country doesn't work in the other:** Kenya's model could not find Uganda's top gainers."
 )
 
@@ -97,8 +97,8 @@ st.subheader("Recommendations")
 st.markdown(
     "- **Use your own local data:** Who benefits depends on the context. Run the pipeline on your own baseline survey.\n"
     "- **Decide the trade-off openly:** More impact per dollar or reaching the poorest first. Show both numbers to the board.\n"
-    "- **Use types to understand, test before you target:** Types are easy to explain. But choosing households by type "
-    "was not reliably better than the average in these trials.\n"
+    "- **Use types to understand households, not to select them:** They show who gains more or less from cash. Decide "
+    "who gets it based on your programme's goal.\n"
     "- **Don't copy a targeting rule from elsewhere:** Test it on your own households first."
 )
 
