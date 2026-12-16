@@ -8,8 +8,8 @@ st.markdown(
     "Imagine the budget covers **30% of the eligible households**. Which rule should decide who gets cash? "
     "Each rule picks its 30% and we measure the real gain for those households (treatment vs control, "
     "which works because the trials were randomised). Rules that use estimates were learned on one part "
-    "of the data and tested on another. We repeat this with 300 random splits and show the average, because one "
-    "split can be lucky or unlucky."
+    "of the data and tested on another. The results are the average of 300 random splits, so they don't depend "
+    "on how the data was divided."
 )
 
 country = st.segmented_control("Country", ["Kenya", "Uganda"], default="Uganda")

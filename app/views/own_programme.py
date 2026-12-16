@@ -135,7 +135,7 @@ data.how_to_read("Each dot is one way of choosing who gets support. Higher up = 
                  "range. If the lines of two rules overlap a lot, your data can't say which one is better.")
 st.caption("Budget for 30% of the households in the file. The type rule is learned on one half of the data and "
            "tested on the other half. That way it is not judged on the data it learned from. We repeat this with "
-           "100 random splits and show the average, because one split can be lucky.")
+           "100 random splits and show the average, so the result doesn't depend on one split.")
 
 out = d.merge(eff[["type", "effect", "label"]].rename(columns={"effect": "type_gain_pc"}), on="type", how="left")
 out["type_gain_pc"] = out.type_gain_pc * rate
