@@ -113,10 +113,13 @@ st.dataframe(eff.sort_values("order")[["name", "n_treatment", "n_control", "effe
                  "small": st.column_config.CheckboxColumn("Small group", help="Fewer than 30 households in one of the groups.")})
 
 st.subheader("Which Rule Gives the Most per 100 Given?")
-b = method.budget_rules(d, transfer)
-b["gain_per_100_local"] = b.gain_per_100 * rate
+b = st.cache_data(method.budget_rules, show_spinner="Testing the rules on 100 random splits...")(d, transfer)
+for new, old in [("gain_per_100_local", "gain_per_100"), ("low_local", "ci_low_100"), ("high_local", "ci_high_100")]:
+    b[new] = b[old] * rate
 tip_b = [alt.Tooltip("rule:N", title="Rule"),
          alt.Tooltip("gain_per_100_local:Q", title=f"Gain per 100 {cur}", format=".2f"),
+         alt.Tooltip("low_local:Q", title="Range from", format=".2f"),
+         alt.Tooltip("high_local:Q", title="Range to", format=".2f"),
          alt.Tooltip("share_poorest_half:Q", title="Poorest half reached", format=".0%")]
 bb = alt.Chart(b).encode(
     x=alt.X("share_poorest_half:Q", scale=alt.Scale(domain=[0, 1.05]),
@@ -125,12 +128,14 @@ bb = alt.Chart(b).encode(
 labels = (bb.transform_filter("datum.share_poorest_half <= 0.75").mark_text(align="left", dx=10, fontSize=13).encode(text="rule:N")
           + bb.transform_filter("datum.share_poorest_half > 0.75").mark_text(align="right", dx=-10, fontSize=13).encode(text="rule:N"))
 st.altair_chart((alt.Chart().mark_rule(color=data.CONTROL_GREY, strokeDash=[4, 4]).encode(y=alt.datum(0))
+                 + bb.mark_rule(strokeWidth=2, color=color).encode(y="low_local:Q", y2="high_local:Q")
                  + bb.mark_circle(size=160, color=color, opacity=1) + labels).properties(height=340), width="stretch")
 data.how_to_read("Each dot is one way of choosing who gets support. Higher up = more gain for every 100 given. "
-                 "Further right = more of the chosen households come from the poorest half. Compare the dots to "
-                 "see what you gain and what you give up with each rule.")
+                 "Further right = more of the chosen households come from the poorest half. The line is the 95% "
+                 "range. If the lines of two rules overlap a lot, your data can't say which one is better.")
 st.caption("Budget for 30% of the households in the file. The type rule is learned on one half of the data and "
-           "tested on the other half. That way it is not judged on the data it learned from.")
+           "tested on the other half. That way it is not judged on the data it learned from. We repeat this with "
+           "100 random splits and show the average, because one split can be lucky.")
 
 out = d.merge(eff[["type", "effect", "label"]].rename(columns={"effect": "type_gain_pc"}), on="type", how="left")
 out["type_gain_pc"] = out.type_gain_pc * rate

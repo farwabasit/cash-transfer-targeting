@@ -18,7 +18,7 @@ st.code(
     "  -> Snowflake RAW\n"
     "  -> dbt bronze (views)  -> dbt silver (clean, 1 row per household)  -> dbt gold (types, effects, spending)\n"
     "  -> Python analysis (ANCOVA, causal forest, budget simulation) -> Snowflake ML\n"
-    "  -> Streamlit app\n"
+    "  -> results saved as small files in the repo -> Streamlit app\n"
     "GitHub Actions: dbt build + tests on every branch (in CI_ schemas) and on main every Monday\n"
     "Airflow (Astro + Cosmos): The same steps as one DAG, 39 tasks (every dbt model and test is a task)",
     language=None)
@@ -41,7 +41,7 @@ st.dataframe(pd.DataFrame([
                "recall turned into one monthly total. Matches the Python prototype exactly (2,354 household-waves)."],
     ["Gold", "Both countries in one table, household types A-D, effect and ROI per type, spending per category."],
     ["ML", "Regression per type, causal forest per household, Kenya -> Uganda check, budget simulation. "
-           "Written back to Snowflake for the app."],
+           "Written back to Snowflake and saved as files for the app."],
 ], columns=["Layer", "What happens"]), hide_index=True, width="stretch")
 
 st.subheader("Layered Data Quality Testing")
@@ -70,7 +70,9 @@ st.dataframe(pd.DataFrame([
     ["Airflow on 8 GB", "Max 2 tasks at a time, 2 retries, dbt read from the manifest",
      "First run overloaded the laptop and dropped 3 task statuses; this fixed it"],
     ["Model", "Simple types first, causal forest as a check", "Easy to explain to an NGO; small samples"],
-    ["App", "Streamlit on the gold + ML schemas", "NGO can upload its own households"],
+    ["App", "Streamlit on saved results from the gold + ML schemas",
+     "NGO can upload its own households. The app keeps working without a running Snowflake account"],
+    ["Budget rules", "Average of 300 random splits", "One split can be lucky. The average stays the same every time it runs"],
 ], columns=["Decision", "My Choice", "Why"]), hide_index=True, width="stretch")
 
 st.subheader("Scalability & Future Improvements")

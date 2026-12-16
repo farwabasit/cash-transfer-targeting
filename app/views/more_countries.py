@@ -14,7 +14,7 @@ data.key_point(
     "and training. Not unconditional cash. So we compare the pattern of who gains, not the exact numbers.",
     icon=":material/compare_arrows:")
 
-pv = data.query("select * from ML.POORER_VS_LESS_POOR")
+pv = data.load("poorer_vs_less_poor")
 pv["clear"] = pv.difference_p_value < 0.05
 long = pv.melt(id_vars=["place", "programme", "who_gains_more", "clear"],
                value_vars=["gain_pct_poorer", "gain_pct_less_poor"], var_name="half", value_name="gain")
@@ -48,8 +48,8 @@ st.dataframe(pv.sort_values(["programme", "place"])[["place", "programme", "n", 
                  "difference_p_value": st.column_config.NumberColumn("p-value of the difference", format="%.3f")})
 
 st.subheader("All 8 Places Together")
-meta = data.query("select * from ML.POOLED_META")
-bp = data.query("select * from ML.POOLED_BY_PLACE")
+meta = data.load("pooled_meta")
+bp = data.load("pooled_by_place")
 allgap = meta[(meta.subset == "All 8 places") & (meta.measure == "Poorer minus less poor")].iloc[0]
 allgain = meta[(meta.subset == "All 8 places") & (meta.measure == "Overall gain")].iloc[0]
 c1, c2, c3 = st.columns(3)
@@ -101,7 +101,7 @@ st.markdown(
 )
 
 st.subheader("Did the Graduation Programme Work?")
-g = data.query("select * from ML.GRADUATION_EFFECTS where \"GROUP\" = 'ALL'")
+g = data.load("graduation_effects").query("group == 'ALL'")
 g["ci_low_pct"], g["ci_high_pct"] = g.ci_low / g.control_mean, g.ci_high / g.control_mean
 waves = alt.Scale(domain=["about 2 years", "about 3 years"], range=[data.CONTROL_GREY, data.TEAL])
 tip_g = [alt.Tooltip("country_name:N", title="Country"), alt.Tooltip("wave:N", title="After"),

@@ -14,7 +14,7 @@ The data points that drive the analysis: consumption per person before and after
 ## What I found
 - Cash raised consumption per person by about 17% in Kenya and 13% in Uganda.
 - Across 8 places (2 cash trials + 6 graduation countries, 11,522 households) the poorer half gained as much as the less poor half: the combined gap is about 1 point (95% range -6.5 to +4.2). Only Uganda differed clearly, with the less poor gaining more.
-- Targeting by type in Uganda gave about twice the average impact per dollar, but reached far fewer of the poorest.
+- Targeting by type in Uganda was not clearly better: about $8 per $100 against $7.56 for all households, with a wide range (-$3 to $19). It also reached far fewer of the poorest (19%). An earlier version said about $15. That came from one random split of the data. The app now shows the average of 300 splits.
 - A model trained on Kenya could not find Uganda's top gainers. Programmes need their own local data.
 
 ## How to use the app
@@ -36,7 +36,7 @@ Dataverse files (.dta, also read from inside zips)
 World Bank API (PPP, exchange rates, CPI) -> loader with retries -> Snowflake RAW
   -> dbt: bronze -> silver -> gold   (68 tests, contracts on gold)
   -> Python analysis (ANCOVA, causal forest with EconML, budget simulation) -> Snowflake ML
-  -> Streamlit app (read-only Snowflake user)
+  -> results saved as CSV in app/saved_data -> Streamlit app
 CI/CD: GitHub Actions runs dbt build + tests on every branch (CI_ schemas) and on main every Monday
 Airflow (Astro + Cosmos): the same pipeline as one DAG, every dbt model and test as its own task
 ```
@@ -53,7 +53,7 @@ The pipeline is built for new survey waves. Every file is loaded once (tracked b
 | `app/` | Streamlit app |
 | `airflow/` | Astro project: DAG that runs loader -> dbt (Cosmos) -> analysis |
 | `prototypes/` | First Python version of the Uganda consumption total (the dbt model is checked against it) |
-| `scripts/` | Check that dbt matches the prototype |
+| `scripts/` | Save the results for the app, test every page, check that dbt matches the prototype |
 
 ## Data
 Not included in the repo. Download into `data/raw/`:
@@ -73,7 +73,8 @@ python transform/run_dbt.py build           # dbt models + tests
 Analysis and app:
 ```bash
 pip install -r requirements-analysis.txt
-python analysis/run_analysis.py             # results -> Snowflake ML schema
+python analysis/run_analysis.py             # results -> Snowflake ML schema (about 5 minutes)
+python scripts/export_app_data.py           # results -> app/saved_data, the files the app reads
 pip install -r requirements-app.txt
 streamlit run app/streamlit_app.py
 ```

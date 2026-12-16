@@ -115,6 +115,7 @@ st.dataframe(hh[["rank", "selected", "household_id", "consumption_pc", "hh_size"
 st.download_button("Download the ranked list", hh.to_csv(index=False), f"ranked_households_{code}.csv", "text/csv")
 st.caption(
     "Expected gains are averages for each type from the trials, not a promise for a single household. "
-    "Types marked uncertain had a range that includes zero. The trials also showed that results from one "
+    "Types marked uncertain had a range that includes zero. Choosing by type was not reliably better than the "
+    "average when we tested it (see Budget trade-off). Use the ranking as a guide. The trials also showed that results from one "
     "country don't carry over to another. Use the context closest to your programme, or better your own data."
 )
