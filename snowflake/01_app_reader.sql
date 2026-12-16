@@ -1,4 +1,5 @@
 -- Read-only login for the online Streamlit app.
+-- Not needed any more: since Dec 2026 the app reads saved files (scripts/export_app_data.py).
 -- Run in a Snowsight worksheet as ACCOUNTADMIN, after 00_setup.sql.
 -- The app can only SELECT from GOLD, ML and SEEDS. It can't change anything.
 USE ROLE ACCOUNTADMIN;

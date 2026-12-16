@@ -1,4 +1,2 @@
-# streamlit app
--r requirements-ingest.txt
-streamlit==1.67.0
-altair==6.3.0
+# streamlit app (reads saved files, no Snowflake needed)
+-r app/requirements.txt

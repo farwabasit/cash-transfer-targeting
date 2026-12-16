@@ -51,8 +51,8 @@ jobs:
         run: python transform/run_dbt.py source freshness --target "$DBT_TARGET"
         continue-on-error: true
 
+  # the app reads saved files, so this check needs no snowflake and does not wait for dbt
   app:
-    needs: dbt
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -64,13 +64,6 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements-app.txt
-
-      - name: snowflake key from secret
-        env:
-          KEY: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}
-        run: |
-          mkdir -p .secrets
-          printf '%s\n' "$KEY" > .secrets/snowflake_key.p8
 
       - name: open every page of the app
         run: python scripts/test_app.py

@@ -45,27 +45,31 @@ def effects_by_type(d, transfer):
     return pd.DataFrame(rows)
 
 
-def budget_rules(d, transfer, share=0.30, seed=42):
-    """same budget, different rules; gain measured on the chosen households (needs random assignment)"""
+def budget_rules(d, transfer, share=0.30, splits=100, seed=42):
+    """same budget, different rules; gain measured on the chosen households (needs random assignment).
+    averaged over many random splits, because one split can give a lucky or unlucky answer"""
     rng = np.random.default_rng(seed)
-    d = d.copy()
-    d["random"] = rng.random(len(d))
-    d["fold"] = rng.integers(0, 2, len(d))
-    d["type_score"] = np.nan
-    for f in (0, 1):  # rank types on one half, choose on the other half
-        fit = effects_by_type(d[d.fold != f], transfer).query("type != 'ALL'").set_index("type").gain_per_100
-        idx = d.fold == f
-        d.loc[idx, "type_score"] = d.loc[idx, "type"].map(fit) + d.loc[idx, "random"] * 1e-6
+    d = d.sort_values("household_id", key=lambda x: x.astype(str)).reset_index(drop=True)
     n = int(round(share * len(d)))
     med = d.before.median()
-    picks = {
-        "Random (no targeting)": d.nlargest(n, "random"),
-        "Poorest first": d.nsmallest(n, "before"),
-        "By household type": d.nlargest(n, "type_score"),
-    }
-    rows = []
-    for rule, sel in picks.items():
-        r = ancova(sel, transfer)
-        if r:
-            rows.append(dict(rule=rule, share_poorest_half=(sel.before < med).mean(), **r))
-    return pd.DataFrame(rows)
+    runs = []
+    for _ in range(splits):
+        d["random"] = rng.random(len(d))
+        d["fold"] = rng.integers(0, 2, len(d))
+        d["type_score"] = np.nan
+        for f in (0, 1):  # rank types on one half, choose on the other half
+            fit = effects_by_type(d[d.fold != f], transfer).query("type != 'ALL'").set_index("type").gain_per_100
+            idx = d.fold == f
+            d.loc[idx, "type_score"] = d.loc[idx, "type"].map(fit) + d.loc[idx, "random"] * 1e-6
+        picks = {
+            "Random (no targeting)": d.nlargest(n, "random"),
+            "Poorest first": d.nsmallest(n, "before"),
+            "By household type": d.nlargest(n, "type_score"),
+        }
+        for rule, sel in picks.items():
+            r = ancova(sel, transfer)
+            if r:
+                to_100 = 100 * sel.hh_size[sel.treated == 1].mean() / transfer
+                runs.append(dict(rule=rule, share_poorest_half=(sel.before < med).mean(), gain_per_100=r["gain_per_100"],
+                                 ci_low_100=r["ci_low"] * to_100, ci_high_100=r["ci_high"] * to_100))
+    return pd.DataFrame(runs).groupby("rule", sort=False).mean().reset_index()

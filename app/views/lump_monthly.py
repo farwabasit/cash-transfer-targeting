@@ -10,7 +10,7 @@ st.markdown(
     "or spread over 9 months. (The larger $1,525 transfers were all monthly. They are left out to keep it fair.)"
 )
 
-lm = data.query("select * from ML.LUMP_VS_MONTHLY")
+lm = data.load("lump_vs_monthly")
 n = lm[(lm.outcome == lm.outcome.iloc[0]) & (lm.group == "All households")].iloc[0]
 st.caption(f"{int(n.n_lump)} households got a lump sum, {int(n.n_monthly)} got monthly payments and "
            f"{int(n.n_control)} did not get cash.")

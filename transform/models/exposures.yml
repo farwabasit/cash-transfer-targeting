@@ -8,7 +8,7 @@ exposures:
     maturity: medium
     url: https://cash-transfer-targeting.streamlit.app
     description: >
-      The app for programme teams. Reads the gold tables and the ML results through a read-only Snowflake user.
+      The app for programme teams. Reads the gold tables and the ML results from saved files (scripts/export_app_data.py).
       Pages: overview, who gains most, where the money went, budget trade-off, lump sum or monthly, eight places,
       check my households, analyse my own programme.
     depends_on:

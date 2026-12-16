@@ -3,7 +3,7 @@
 1. ANCOVA effect per country and household type
 2. causal forest (EconML) per household -> do the high gainers fall in my types?
 3. train on kenya, predict uganda -> does it carry over to another country?
-4. budget simulation: who to give cash to with a fixed budget
+4. budget simulation: who to give cash to with a fixed budget (average of 300 random splits)
 
     python analysis/run_analysis.py
 """
@@ -24,6 +24,8 @@ import load_raw  # noqa: E402
 
 warnings.filterwarnings("ignore")
 SEED = 42
+N_SPLITS = 300               # budget simulation: random splits to average over
+CATE_REPEATS = 20            # causal forest: times the 5 folds are redrawn
 BUDGET_SHARE = 0.30          # budget covers 30% of eligible households
 POVERTY_LINE = 65.40         # $2.15/day x 30.4, see seeds/poverty_lines.csv
 
@@ -53,7 +55,8 @@ def load(conn):
     df["rel_hh_size"] = df.hh_size_bl / df.median_hh_size_bl
     for c in ["has_children", "married_bl", "female_head_bl"]:
         df[c] = df[c].astype(float)
-    return df
+    # snowflake gives no fixed row order and the random splits depend on it
+    return df.sort_values(["country", "household_id"]).reset_index(drop=True)
 
 
 def ancova(d):
@@ -81,35 +84,39 @@ def effects_by_type(df):
     return pd.DataFrame(rows)
 
 
-def forest():
+def forest(seed=SEED):
     from econml.dml import CausalForestDML
     return CausalForestDML(
-        model_y=RandomForestRegressor(n_estimators=200, min_samples_leaf=10, random_state=SEED),
+        model_y=RandomForestRegressor(n_estimators=200, min_samples_leaf=10, random_state=seed),
         model_t=DummyClassifier(strategy="prior"),   # randomised: treatment can't be predicted
         discrete_treatment=True, n_estimators=400, min_samples_leaf=20,
-        max_depth=6, random_state=SEED)
+        max_depth=6, random_state=seed)
 
 
-def crossfit_cate(g, features, folds=5):
+def crossfit_cate(g, features, folds=5, seed=SEED):
     """predict each household's gain with a model that never saw that household"""
     cate = np.zeros(len(g))
     X, y, T = g[features].fillna(g[features].median()).values, g.consumption_pc_el_w.values, g.treated.values
     W = g[["consumption_pc_bl_w"]].values
-    for tr, te in KFold(folds, shuffle=True, random_state=SEED).split(X):
-        est = forest().fit(y[tr], T[tr], X=X[tr], W=W[tr])
+    for tr, te in KFold(folds, shuffle=True, random_state=seed).split(X):
+        est = forest(seed).fit(y[tr], T[tr], X=X[tr], W=W[tr])
         cate[te] = est.effect(X[te])
     return cate
 
 
 def household_cate(df):
-    out = []
+    """predicted gain per household, averaged over CATE_REPEATS fold splits.
+    also returns every single repeat, the budget simulation needs them"""
+    out, repeats = [], {}
     for country, g in df.groupby("country"):
         g = g.copy()
         feats = COMMON + EXTRA[country]
-        g["cate_pc"] = crossfit_cate(g, feats)
+        runs = np.column_stack([crossfit_cate(g, feats, seed=SEED + i) for i in range(CATE_REPEATS)])
+        repeats[country] = pd.DataFrame(runs, index=g.household_id)
+        g["cate_pc"] = runs.mean(axis=1)
         g["cate_rank_pct"] = g.cate_pc.rank(pct=True)
         out.append(g[["household_id", "country", "household_type", "treated", "cate_pc", "cate_rank_pct"]])
-    return pd.concat(out)
+    return pd.concat(out), repeats
 
 
 def type_check(cate):
@@ -128,9 +135,10 @@ def type_check(cate):
 def transfer_check(df):
     """train on kenya (common relative features only), rank uganda, check real gains by predicted group"""
     ken, uga = df[df.country == "KEN"], df[df.country == "UGA"].copy()
-    est = forest().fit(ken.consumption_pc_el_w.values, ken.treated.values,
-                       X=ken[COMMON].values, W=ken[["consumption_pc_bl_w"]].values)
-    uga["pred"] = est.effect(uga[COMMON].values)
+    preds = [forest(SEED + i).fit(ken.consumption_pc_el_w.values, ken.treated.values, X=ken[COMMON].values,
+                                  W=ken[["consumption_pc_bl_w"]].values).effect(uga[COMMON].values)
+             for i in range(CATE_REPEATS)]
+    uga["pred"] = np.mean(preds, axis=0)
     uga["pred_group"] = pd.qcut(uga.pred.rank(method="first"), 2, labels=["low predicted gain", "high predicted gain"])
     rows = [dict(trained_on="KEN", tested_on="UGA", group=str(k), **ancova(g)) for k, g in uga.groupby("pred_group")]
     return pd.DataFrame(rows)
@@ -141,36 +149,52 @@ def pick(g, score, share, ascending=False):
     return g.sort_values(score, ascending=ascending).head(n)
 
 
-def budget_simulation(df, cate):
+def budget_simulation(df, repeats):
     """same budget, different rules. the gain is measured on the chosen households,
     treatment vs control (valid because assignment was random). rules that need
-    estimates are cross-fitted so they're not judged on the data they learned from."""
-    df = df.merge(cate[["household_id", "country", "cate_pc"]], on=["household_id", "country"])
+    estimates are cross-fitted so they're not judged on the data they learned from.
+
+    one random split is not enough: the gain per $100 moves a lot from split to split.
+    so every rule is the average over N_SPLITS splits. ci_* is the average 95% range,
+    split_* is where the middle 95% of the splits landed."""
     rng = np.random.default_rng(SEED)
     rows = []
     for country, g in df.groupby("country"):
         g = g.copy()
-        g["random"] = rng.random(len(g))
         poorest_half = g.rel_consumption < 1
-        # type rule: rank types on one half of the data, select on the other half
-        g["fold"] = rng.integers(0, 2, len(g))
-        g["type_score"] = np.nan
-        for f in (0, 1):
-            fit = effects_by_type(g[g.fold != f]).query("household_type != 'ALL'")
-            score = fit.set_index("household_type").monthly_gain_per_100
-            idx = g.fold == f
-            g.loc[idx, "type_score"] = g.loc[idx, "household_type"].map(score) + g.loc[idx, "random"] * 1e-6
-        rules = {
-            "Random (no targeting)": pick(g, "random", BUDGET_SHARE),
-            "Poorest first": pick(g, "rel_consumption", BUDGET_SHARE, ascending=True),
-            "By household type": pick(g, "type_score", BUDGET_SHARE),
-            "By model (predicted gain)": pick(g, "cate_pc", BUDGET_SHARE),
-        }
-        for rule, sel in rules.items():
-            r = ancova(sel)
-            rows.append(dict(country=country, rule=rule, budget_share=BUDGET_SHARE,
-                             share_poorest_half=poorest_half[sel.index].mean(), **r))
-    return pd.DataFrame(rows)
+        cates = repeats[country].loc[g.household_id].to_numpy()
+        runs = []
+        for i in range(N_SPLITS):
+            g["random"] = rng.random(len(g))
+            g["cate_pc"] = cates[:, i % cates.shape[1]]
+            # type rule: rank types on one half of the data, select on the other half
+            g["fold"] = rng.integers(0, 2, len(g))
+            g["type_score"] = np.nan
+            for f in (0, 1):
+                learn = g[g.fold != f]
+                score = {t: ancova(gt)["monthly_gain_per_100"] for t, gt in learn.groupby("household_type")}
+                idx = g.fold == f
+                g.loc[idx, "type_score"] = g.loc[idx, "household_type"].map(score) + g.loc[idx, "random"] * 1e-6
+            rules = {
+                "Random (no targeting)": pick(g, "random", BUDGET_SHARE),
+                "Poorest first": pick(g, "rel_consumption", BUDGET_SHARE, ascending=True),
+                "By household type": pick(g, "type_score", BUDGET_SHARE),
+                "By model (predicted gain)": pick(g, "cate_pc", BUDGET_SHARE),
+            }
+            for rule, sel in rules.items():
+                r = ancova(sel)
+                per_dollar = r["monthly_gain_per_100"] / r["effect_pc"]
+                runs.append(dict(rule=rule, share_poorest_half=poorest_half[sel.index].mean(), n=r["n"],
+                                 effect_pc=r["effect_pc"], effect_pct=r["effect_pct"],
+                                 monthly_gain_per_100=r["monthly_gain_per_100"],
+                                 ci_low=r["ci_low"] * per_dollar, ci_high=r["ci_high"] * per_dollar))
+        runs = pd.DataFrame(runs)
+        for rule, x in runs.groupby("rule", sort=False):
+            rows.append(dict(country=country, rule=rule, budget_share=BUDGET_SHARE, n_splits=N_SPLITS,
+                             **x.drop(columns="rule").mean(),
+                             split_low=x.monthly_gain_per_100.quantile(0.025),
+                             split_high=x.monthly_gain_per_100.quantile(0.975)))
+    return pd.DataFrame(rows).astype({"n": int})
 
 
 def _ols(y, X):
@@ -347,13 +371,13 @@ def main():
     print(df.groupby(["country", "treated"]).size().unstack())
 
     eff = effects_by_type(df)
-    cate = household_cate(df)
+    cate, repeats = household_cate(df)
     tables = {
         "EFFECTS_ANCOVA": eff,
         "HOUSEHOLD_CATE": cate,
         "TYPE_CHECK": type_check(cate),
         "TRANSFER_CHECK": transfer_check(df),
-        "BUDGET_SIMULATION": budget_simulation(df, cate),
+        "BUDGET_SIMULATION": budget_simulation(df, repeats),
     }
     grad_effects, grad = graduation(conn)
     tables["GRADUATION_EFFECTS"] = grad_effects

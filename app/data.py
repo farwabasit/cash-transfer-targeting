@@ -1,14 +1,10 @@
-"""queries for the app. reads the GOLD and ML schemas in snowflake, cached for an hour."""
-import os
-import sys
+"""data for the app. reads the saved results in app/saved_data (made by scripts/export_app_data.py)."""
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "ingestion"))
-import load_raw  # noqa: E402
+SAVED = Path(__file__).resolve().parent / "saved_data"
 
 COUNTRY_NAMES = {"KEN": "Kenya", "UGA": "Uganda"}
 COUNTRY_COLORS = {"Kenya": "#3f8a5a", "Uganda": "#d4a72c"}  # dull flag colours: Kenya green, Uganda yellow
@@ -50,32 +46,16 @@ def question_box(text):
         unsafe_allow_html=True)
 
 
-def _set_env():
-    # streamlit cloud: secrets in [snowflake], locally: .env
-    try:
-        for k, v in st.secrets.get("snowflake", {}).items():
-            os.environ.setdefault(k, str(v))
-    except Exception:
-        pass
-    load_raw.load_dotenv(ROOT / ".env")
-
-
-@st.cache_data(ttl=3600, show_spinner="Loading from Snowflake...")
-def query(sql: str) -> pd.DataFrame:
-    _set_env()
-    conn = load_raw.connect()
-    try:
-        df = pd.read_sql(sql, conn)
-    finally:
-        conn.close()
-    df.columns = [c.lower() for c in df.columns]
+@st.cache_data(show_spinner=False)
+def load(name: str) -> pd.DataFrame:
+    df = pd.read_csv(SAVED / f"{name}.csv")
     if "country" in df:
         df["country_name"] = df.country.map(COUNTRY_NAMES).fillna(df.country)
     return df
 
 
 def effects():
-    df = query("select * from ML.EFFECTS_ANCOVA")
+    df = load("effects_ancova")
     types = household_types()[["household_type", "label"]]
     df = df.merge(types, on="household_type", how="left")
     df["label"] = df.label.fillna("All households")
@@ -85,50 +65,38 @@ def effects():
 
 
 def household_types():
-    return query("select * from SEEDS.HOUSEHOLD_TYPES order by household_type")
+    return load("household_types")
 
 
 def medians():
-    return query("""select country, any_value(median_consumption_pc_bl) as median_consumption_pc_bl,
-                           any_value(median_hh_size_bl) as median_hh_size_bl, count(*) as households
-                    from GOLD.GLD_HOUSEHOLD_OUTCOMES where in_analysis group by country""")
+    return load("medians")
 
 
 def spending():
-    return query("select * from GOLD.GLD_SPENDING_BY_TYPE")
+    return load("spending_by_type")
 
 
 def budget():
-    return query("select * from ML.BUDGET_SIMULATION")
+    return load("budget_simulation")
 
 
 def type_check():
-    return query("select * from ML.TYPE_CHECK")
+    return load("type_check")
 
 
 def transfer_check():
-    return query("select * from ML.TRANSFER_CHECK")
+    return load("transfer_check")
 
 
 def transfer_amounts():
-    return query("select * from SEEDS.TRANSFER_AMOUNTS")
+    return load("transfer_amounts")
 
 
 def example_programme():
     # real Uganda trial households in the format the "own programme" page expects
-    return query("""
-        select household_id, treated, round(consumption_pc_bl, 4) as consumption_before,
-               round(consumption_pc_el, 4) as consumption_after, hh_size_bl as hh_size
-        from GOLD.GLD_HOUSEHOLD_OUTCOMES
-        where country = 'UGA' and in_analysis and household_type is not null and consumption_pc_el_w is not null
-        order by household_id""").drop(columns="country_name", errors="ignore")
+    return load("example_programme")
 
 
-def sample_households(n_per_country=25):
+def sample_households():
     # real households from the trials (baseline values only), as an example upload file
-    return query(f"""
-        select household_id, country, round(consumption_pc_bl_w, 2) as consumption_pc, hh_size_bl as hh_size
-        from GOLD.GLD_HOUSEHOLD_OUTCOMES
-        where in_analysis and household_type is not null
-        qualify row_number() over (partition by country order by hash(household_id)) <= {n_per_country}
-        order by country, household_id""").drop(columns="country_name", errors="ignore")
+    return load("sample_households").drop(columns="country_name")
