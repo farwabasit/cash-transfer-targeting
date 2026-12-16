@@ -54,8 +54,7 @@ st.dataframe(b[["rule", "monthly_gain_per_100", "ci_low", "ci_high", "split_low"
                  "n": "Households"})
 
 st.caption("Splits from/to: How much the answer moves when the data is split in another way. Poorest first needs no "
-           "split. An earlier version of this page used one split and showed about $15 for household types in Uganda. "
-           "The average of 300 splits is much lower.")
+           "split.")
 avg = data.effects().query("country == @code and household_type == 'ALL'").monthly_gain_per_100.iloc[0]
 rules = b.set_index("rule")
 by_type, model = rules.loc["By household type"], rules.loc["By model (predicted gain)"]
